@@ -3,7 +3,7 @@ from math import degrees, dist, isfinite, radians
 from time import monotonic
 from pathlib import Path
 
-from motioncore import MotionCore, ARM, TRACK, BELT, GRIP_COMMAND, HOME, OBJECTS
+from motioncore import MotionCore, ARM, TRACK, BELT, HOME, OBJECTS
 from storage import Journal, LABELS, timestamp
 
 ACTIVE = ("ready", "manual")
@@ -203,7 +203,7 @@ class Cell:
             return
         if close and self.release:
             raise ValueError("Сначала подтвердите или отмените предыдущий перенос.")
-        self.mc.write(GRIP_COMMAND, close)
+        self.mc.set_grip(close)
         self.grip_request = (close, before, monotonic()+1.2)
 
     def grip_confirmed(self, close, before, after):

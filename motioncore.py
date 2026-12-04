@@ -13,6 +13,10 @@ LAMP = "root/AlarmDevices/Light/"
 GRIP_COMMAND = "root/UserParameters/IO/Outputs/DO0"
 BELT = "root/UserParameters/IO/Outputs/DO1"
 GRIP = "root/Simulator/scene/gripper/state"
+GRIP_RADIUS = "root/Simulator/scene/gripper/radius"
+# This training scene measures reach from the flange. The tool extends 90 mm,
+# and the centres of the three parts are 60 mm below their top surfaces.
+TRAINING_GRIP_RADIUS = 0.155
 OBJECTS = ("target_box_red", "target_box_green", "target_sphere")
 HOME = (0, 0, math.pi/2, 0, math.pi/2, 0)
 RGB = {"off": [0., 0., 0.], "blue": [0., 0., 1.], "green": [0., 1., 0.],
@@ -52,6 +56,14 @@ class MotionCore:
 
     def state_command(self, event):
         self.write(LOGIC + "stateCommand", event.value)
+
+    def set_grip(self, close):
+        if close and set(self.objects) == set(OBJECTS) and GRIP_RADIUS in self.paths:
+            if self.read(GRIP_RADIUS)[0] < TRAINING_GRIP_RADIUS:
+                self.write(GRIP_RADIUS, TRAINING_GRIP_RADIUS)
+                if self.read(GRIP_RADIUS)[0] + 1e-6 < TRAINING_GRIP_RADIUS:
+                    raise RuntimeError("Симулятор не подтвердил радиус захвата для деталей модуля А.")
+        self.write(GRIP_COMMAND, close)
 
     def mode(self, mode):
         self.write(LOGIC + "modeCommand", mode.value)

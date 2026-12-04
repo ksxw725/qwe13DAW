@@ -117,7 +117,11 @@ function render(s) {
   for (const b of all("#axes button,[data-rail],[data-step]")) b.disabled=!manual;
   byId("grip").disabled=!powered || s.gripBusy; byId("belt").disabled=!powered;
   byId("lamp").disabled=!powered && s.phase!=="pause";
-  text("grip",d.grip?"Открыть":"Закрыть");text("gripState",s.connected?(d.grip?"Закрыт":"Открыт"):"—");
+  text("grip",d.grip?"Открыть схват":"Закрыть схват");text("gripState",s.connected?(d.grip?"Закрыт":"Открыт"):"—");
+  const nearest = Object.entries(d.objects || {}).map(([name, p]) => ({
+    name, z:p[2], distance:Math.hypot(...p.map((v, i) => v - d.tcp[i]))
+  })).sort((a,b) => a.distance-b.distance)[0];
+  text("gripObject",nearest ? `Ближайшая деталь: ${objectLabels[nearest.name]} · высота центра ${fmt(nearest.z,1000)} мм` : "");
   text("belt",d.belt?"Стоп":"Пуск");text("beltState",s.connected?(d.belt?"Команда «в движении»":"Остановлен"):"—");
   text("lamp",s.lamp?"Погасить":"Включить");
   const rgb = (d.rgb||[]).map(v=>Math.round(v)).join("");
