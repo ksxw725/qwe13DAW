@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="module-a" content="{{TOKEN}}"><title>Модуль А · Пульт оператора</title><link rel="stylesheet" href="panel.css"><script defer src="panel.js"></script></head>
+<body><header><div class="brand"><i></i> MotionCore <span>/ Модуль А</span></div><div id="connection">Подключение…</div></header>
+<main><div class="heading"><div><p class="eyebrow">ВИРТУАЛЬНАЯ ЯЧЕЙКА</p><h1>Пульт оператора</h1></div><button id="emergency" class="danger" data-act="estop">■ &nbsp; Аварийная остановка</button></div>
+<section class="system"><div class="status"><i id="beacon"></i><strong id="status">Ожидание данных</strong></div>
+<div class="actions"><button data-act="connect">Подключить</button><button data-act="on">Включить</button><button data-act="manual" class="primary">Ручной режим</button><button data-act="pause">Пауза</button><button data-act="home">На старт</button><button data-act="off">Выключить</button><button data-act="reset">Сброс аварии</button></div></section>
+<div role="status" id="notice" aria-live="polite"></div>
+<nav aria-label="Разделы"><button data-tab="control" aria-current="page">Управление</button><button data-tab="sorting">Ручная сортировка</button><button data-tab="history">Журнал и файлы</button></nav>
+<div id="control" class="view">
+<section class="card"><div class="cardhead"><h2>Манипулятор</h2><div class="switch"><button data-mode="MoveL">MoveL</button><button data-mode="MoveJ">MoveJ</button></div></div>
+<div class="subhead"><span id="axis-label">Декартовы оси</span><label>Скорость <select id="speed"></select></label></div><div id="axes"></div>
+<p class="note">Удерживайте направление для движения. Отпустите для остановки.</p></section>
+<section class="card"><div class="cardhead"><h2>Телеметрия</h2><span class="tag">TCP / J1–J6</span></div><div id="pose" class="pose"></div>
+<table><thead><tr><th>Ось</th><th>Градусы</th><th>Радианы</th><th>Тики</th><th>°C</th></tr></thead><tbody id="joints"></tbody></table><p class="note">Температура приводов отсутствует в потоке этой сцены.</p></section>
+<section class="card"><h2>Оборудование</h2><div class="device"><div><b>Схват</b><small id="gripState">—</small></div><button id="grip"></button></div>
+<div class="device"><div><b>Конвейер · DO0</b><small id="beltState">—</small></div><button id="belt"></button></div>
+<div class="device"><div><b>Контрольная лампа</b><small id="lampState">—</small></div><button id="lamp"></button></div></section>
+<section class="card"><div class="cardhead"><h2>Линейное звено</h2><span class="tag">LinearTrack</span></div>
+<div class="subhead"><span>Задание контроллера</span><strong id="rail">— мм</strong></div>
+<div class="trackrow"><label>Скорость <select id="railV"><option value="25">25 мм/с</option><option value="50">50 мм/с</option><option value="100">100 мм/с</option></select></label><button data-rail="-1">← Удерживать</button><button data-rail="1">Удерживать →</button></div>
+<div class="trackrow"><label>Шаг <select id="railStep"><option>5</option><option>10</option><option>25</option><option>50</option></select> мм</label><button data-step="-1">− Шаг</button><button data-step="1">+ Шаг</button></div>
+<p class="note">Сцена передаёт уставку звена и выход конвейера. Обратная связь механического движения отсутствует.</p></section></div>
+<div id="sorting" class="view" hidden><section class="card"><div class="cardhead"><h2>Ячейка назначения</h2><select id="pallet" aria-label="Паллета"><option value="1">Паллета 1</option><option value="2">Паллета 2</option><option value="3">Паллета 3</option></select></div>
+<div id="grid" class="grid"></div><div class="subhead"><label>Качество <select id="quality"><option>Норма</option><option>Брак</option></select></label><b id="target"></b></div>
+<p class="note">Выберите назначение эксперта. После раскрытия схвата проверьте укладку в сцене и подтвердите перенос.</p><div id="pending">Ожидание переноса</div><div class="actions"><button id="record" class="primary">Подтвердить укладку</button><button id="discard">Отменить запись</button></div></section>
+<section class="card"><h2>Детали в сцене</h2><table><thead><tr><th>Фигура</th><th>X, мм</th><th>Y, мм</th><th>Z, мм</th></tr></thead><tbody id="objects"></tbody></table><p class="note">Координаты объектов в мировой системе симулятора. TCP отображается в системе основания робота.</p><h2 class="mt">Статистика смены</h2><div id="totals"></div></section>
+<section class="card wide"><h2>Подтверждённые переносы</h2><div class="scroll"><table><thead><tr><th>Время</th><th>Фигура</th><th>Качество</th><th>Ячейка</th><th>Длительность, с</th><th>Смещение, мм</th></tr></thead><tbody id="records"></tbody></table></div></section></div>
+<div id="history" class="view" hidden><section class="card"><h2>Журнал событий</h2><div id="events" class="events"></div></section>
+<section class="card"><h2>Сохранение на машине</h2><p class="note">Файлы находятся в папке results модуля. После первого сохранения новые события и переносы записываются автоматически.</p>
+<label class="file">Путь к журналу <input id="logPath" value="events.txt" spellcheck="false"></label><div class="actions"><button data-save="log">Сохранить состояние системы</button><a id="logLink" href="download/log" hidden>Скачать TXT</a></div>
+<label class="file">Путь к статистике <input id="statsPath" value="statistics.xlsx" spellcheck="false"></label><div class="actions"><button data-save="stats">Сохранить статистику</button><a id="statsLink" href="download/stats" hidden>Скачать XLSX</a></div><p id="files"></p></section></div>
+</main></body></html>
