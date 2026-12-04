@@ -45,9 +45,11 @@ function finishGesture() {
   clearInterval(g.timer);
   if (g.id) run("stop",{gesture:g.id});
 }
-function holdButton(button, params) {
+function holdButton(button, params, allowPulse=false) {
+  const pulse = () => allowPulse && byId("jogStyle").value==="pulse";
+  button.addEventListener("click",()=>{if(pulse() && !button.disabled) run("pulse",params());});
   async function start(e) {
-    if (button.disabled || gesture || (e.type==="pointerdown" && e.button!==0)) return;
+    if (pulse() || button.disabled || gesture || (e.type==="pointerdown" && e.button!==0)) return;
     e.preventDefault();
     if (e.type==="pointerdown") button.setPointerCapture(e.pointerId);
     const g = {released:false};
@@ -90,7 +92,7 @@ function makeAxes(mode) {
     for (const direction of [-1,1]) {
       const b = document.createElement("button");
       b.textContent=(direction===1?"+ ":"− ")+label;
-      holdButton(b,()=>({mode,axis,direction,value:Number(byId("speed").value)}));
+      holdButton(b,()=>({mode,axis,direction,value:Number(byId("speed").value)}),true);
       row.append(b);
     }
     byId("axes").append(row);
@@ -113,7 +115,7 @@ function render(s) {
   if (axisMode!==s.mode) makeAxes(s.mode);
   for (const b of all("[data-mode]")) {b.disabled=!manual;b.setAttribute("aria-pressed",String(b.dataset.mode===s.mode));}
   for (const b of all("#axes button,[data-rail],[data-step]")) b.disabled=!manual;
-  byId("grip").disabled=byId("belt").disabled=!powered;
+  byId("grip").disabled=!powered || s.gripBusy; byId("belt").disabled=!powered;
   byId("lamp").disabled=!powered && s.phase!=="pause";
   text("grip",d.grip?"Открыть":"Закрыть");text("gripState",s.connected?(d.grip?"Закрыт":"Открыт"):"—");
   text("belt",d.belt?"Стоп":"Пуск");text("beltState",s.connected?(d.belt?"Команда «в движении»":"Остановлен"):"—");

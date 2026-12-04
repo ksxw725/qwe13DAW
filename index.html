@@ -9,8 +9,8 @@
 <nav aria-label="Разделы"><button data-tab="control" aria-current="page">Управление</button><button data-tab="sorting">Ручная сортировка</button><button data-tab="history">Журнал и файлы</button></nav>
 <div id="control" class="view">
 <section class="card"><div class="cardhead"><h2>Манипулятор</h2><div class="switch"><button data-mode="MoveL">MoveL</button><button data-mode="MoveJ">MoveJ</button></div></div>
-<div class="subhead"><span id="axis-label">Декартовы оси</span><label>Скорость <select id="speed"></select></label></div><div id="axes"></div>
-<p class="note">Удерживайте направление для движения. Отпустите для остановки.</p></section>
+<div class="subhead"><span id="axis-label">Декартовы оси</span><label>Скорость <select id="speed"></select></label></div><label class="jog-style">Действие кнопки <select id="jogStyle"><option value="pulse">Одно нажатие</option><option value="hold">Пока удерживаю</option></select></label><div id="axes"></div>
+<p class="note">При одном нажатии движение длится до 0,32 с. В режиме удержания отпускание останавливает движение.</p></section>
 <section class="card"><div class="cardhead"><h2>Телеметрия</h2><span class="tag">TCP / J1–J6</span></div><div id="pose" class="pose"></div>
 <table><thead><tr><th>Ось</th><th>Градусы</th><th>Радианы</th><th>Тики</th><th>°C</th></tr></thead><tbody id="joints"></tbody></table><p class="note">Температура приводов отсутствует в потоке этой сцены.</p></section>
 <section class="card"><h2>Оборудование</h2><div class="device"><div><b>Схват</b><small id="gripState">—</small></div><button id="grip"></button></div>

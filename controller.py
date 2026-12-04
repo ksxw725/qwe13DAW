@@ -21,6 +21,7 @@ class Cell:
         self.phase, self.mode = "disconnected", "MoveL"
         self.light_on = False
         self.jog = self.pick = self.release = None
+        self.grip_request = None
         self.pending_pause = False
         self.deadline = self.next_read = self.last_tick = 0.
         self.closed = 0
@@ -59,6 +60,7 @@ class Cell:
                 pass
         self.mc, self.jog, self.pick, self.release = None, None, None, None
         self.data = {}
+        self.grip_request = None
         self.phase, self.fault = "disconnected", reason
         self.log.event(f"Робот не подключен · {reason}")
 
@@ -76,7 +78,7 @@ class Cell:
     def emergency(self, reason):
         self.phase, self.fault = "estop", reason
         self.pending_pause = False
-        self.pick = self.release = self.jog = self.gesture = None
+        self.pick = self.release = self.jog = self.gesture = self.grip_request = None
         self.log.event("Аварийная остановка системы · " + reason)
         if self.mc:
             self.mc.state_command(self.mc.events.EMERGENCY_STOP_E)
@@ -127,6 +129,14 @@ class Cell:
         if now >= self.next_read:
             self.data = self.mc.snapshot()
             self.next_read = now + .10
+            if self.grip_request:
+                close, before, expiry = self.grip_request
+                if self.data["grip"] == close:
+                    self.grip_request = None
+                    self.grip_confirmed(close, before, self.data)
+                elif now > expiry:
+                    self.grip_request = None
+                    self.log.event("Схват не подтвердил команду. Проверьте положение в сцене.")
         s, m = self.data["state"], self.data["mode"]
         st = self.mc.states
         if self.phase not in ("estop", "reset") and s in (st.ESTOP_OFF_S.value, st.TO_ESTOP_T.value, st.FORCEDISENGAGED_S.value):
@@ -186,16 +196,17 @@ class Cell:
 
     def grip(self, close):
         self.require(*ACTIVE)
+        if self.grip_request:
+            raise ValueError("Схват выполняет предыдущую команду")
         before = self.mc.snapshot()
         if before["grip"] == close:
             return
         if close and self.release:
             raise ValueError("Сначала подтвердите или отмените предыдущий перенос.")
         self.mc.write(GRIP, close)
-        after = self.mc.snapshot()
-        if after["grip"] != close:
-            raise RuntimeError("Состояние схвата не подтверждено")
-        self.data = after
+        self.grip_request = (close, before, monotonic()+1.2)
+
+    def grip_confirmed(self, close, before, after):
         show = ", ".join(f"{v:.4f}" for v in after["tcp"])
         self.log.event(("Схват закрыт" if close else "Схват открыт") + f". Текущая координата рабочего инструмента: ({show})")
         if close:
@@ -253,7 +264,7 @@ class Cell:
             self.require("manual")
             self.manual_mode(p["mode"])
             self.log.event("Режим перемещения · " + self.mode)
-        elif name in ("jog","rail_step"):
+        elif name in ("jog","pulse","rail_step"):
             self.require("manual")
             direction, value = int(p["direction"]), float(p["value"])
             if direction not in (-1,1) or not isfinite(value) or value <= 0:
@@ -325,7 +336,7 @@ class Cell:
 
     def view(self):
         return {"phase":self.phase, "title":NAMES[self.phase], "color":COLORS[self.phase],
-                "connected":self.mc is not None, "mode":self.mode, "lamp":self.light_on,
+                "gripBusy":bool(self.grip_request), "connected":self.mc is not None, "mode":self.mode, "lamp":self.light_on,
                 "moving":self.jog[0] if self.jog else None, "closed":self.closed,"fault":self.fault,
                 "pending":self.release, "data":self.data, "events":self.log.events[-120:],
                 "stats":self.log.records, "paths":{k:v.name for k,v in self.log.paths.items()},
