@@ -169,3 +169,20 @@ for(const b of all("[data-save]"))b.onclick=()=>run("save",{kind:b.dataset.save,
 for(const label of ["X","Y","Z","Rz","Ry","Rx"]){const box=document.createElement("div"),small=document.createElement("small"),value=document.createElement("strong");small.textContent=label;value.textContent="—";box.append(small,value);byId("pose").append(box);}
 target();
 poll();
+
+const officialScene = new URL("https://vf72wi4tcktrqk7g.vm.motioncore.ru:3000/ru/app");
+if (location.hostname.endsWith(".vm.motioncore.ru")) officialScene.hostname=location.hostname;
+byId("sceneLink").href=officialScene.href;
+function showScene(visible) {
+  byId("scenePanel").hidden=!visible;
+  byId("station").classList.toggle("split",visible);
+  byId("sceneToggle").textContent=visible?"Скрыть 3D":"Показать 3D рядом";
+  byId("sceneToggle").setAttribute("aria-pressed",String(visible));
+  if (visible && !byId("sceneFrame").hasAttribute("src")) byId("sceneFrame").src=officialScene.href;
+}
+new ResizeObserver(([entry])=>{
+  const w=entry.contentRect.width,h=entry.contentRect.height;
+  if(w>0 && h>0){const scale=Math.min(1,w/1000);const el=byId("sceneFrame");el.style.width=w/scale+"px";el.style.height=h/scale+"px";el.style.transform="scale("+scale+")";}
+}).observe(byId("sceneViewport"));
+byId("sceneToggle").onclick=()=>showScene(byId("scenePanel").hidden);
+showScene(window.innerWidth>=1000);

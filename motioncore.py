@@ -22,7 +22,6 @@ class MotionCore:
     def __init__(self):
         import motorcortex as mc
         from robot_control.system_defs import States, StateEvents, Modes, ModeCommands, InterpreterEvents
-        self.ok = mc.OK
         self.states, self.events = States, StateEvents
         self.modes, self.commands = Modes, ModeCommands
         self.interpreter = InterpreterEvents
@@ -40,7 +39,7 @@ class MotionCore:
 
     def reply(self, request, path):
         result = request.get()
-        if result is None or result.status != self.ok:
+        if result is None or result.status != 0:
             raise RuntimeError(f"Контроллер отклонил {path}: {result}")
         return result
 

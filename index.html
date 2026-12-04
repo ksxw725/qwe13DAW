@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="module-a" content="{{TOKEN}}"><title>Модуль А · Пульт оператора</title><link rel="stylesheet" href="panel.css"><script defer src="panel.js"></script></head>
-<body><header><div class="brand"><i></i> MotionCore <span>/ Модуль А</span></div><div id="connection">Подключение…</div></header>
-<main><div class="heading"><div><p class="eyebrow">ВИРТУАЛЬНАЯ ЯЧЕЙКА</p><h1>Пульт оператора</h1></div><button id="emergency" class="danger" data-act="estop">■ &nbsp; Аварийная остановка</button></div>
+<body><header><div class="brand"><i></i> MotionCore <span>/ Модуль А</span></div><button id="sceneToggle" aria-pressed="false">Показать 3D рядом</button><div id="connection">Подключение…</div></header>
+<div id="station"><main><div class="heading"><div><p class="eyebrow">ВИРТУАЛЬНАЯ ЯЧЕЙКА</p><h1>Пульт оператора</h1></div><button id="emergency" class="danger" data-act="estop">■ &nbsp; Аварийная остановка</button></div>
 <section class="system"><div class="status"><i id="beacon"></i><strong id="status">Ожидание данных</strong></div>
 <div class="actions"><button data-act="connect">Подключить</button><button data-act="on">Включить</button><button data-act="manual" class="primary">Ручной режим</button><button data-act="pause">Пауза</button><button data-act="home">На старт</button><button data-act="off">Выключить</button><button data-act="reset">Сброс аварии</button></div></section>
 <div role="status" id="notice" aria-live="polite"></div>
@@ -30,4 +30,4 @@
 <section class="card"><h2>Сохранение на машине</h2><p class="note">Файлы находятся в папке results модуля. После первого сохранения новые события и переносы записываются автоматически.</p>
 <label class="file">Путь к журналу <input id="logPath" value="events.txt" spellcheck="false"></label><div class="actions"><button data-save="log">Сохранить состояние системы</button><a id="logLink" href="download/log" hidden>Скачать TXT</a></div>
 <label class="file">Путь к статистике <input id="statsPath" value="statistics.xlsx" spellcheck="false"></label><div class="actions"><button data-save="stats">Сохранить статистику</button><a id="statsLink" href="download/stats" hidden>Скачать XLSX</a></div><p id="files"></p></section></div>
-</main></body></html>
+</main><aside id="scenePanel" hidden><div class="scenehead"><strong>Симуляция MotionCore</strong><a id="sceneLink" target="_blank" rel="noopener">Открыть отдельно ↗</a></div><div id="sceneViewport"><iframe id="sceneFrame" title="Штатное 3D-окно MotionCore"></iframe></div></aside></div></body></html>
