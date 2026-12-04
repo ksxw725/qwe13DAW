@@ -3,7 +3,7 @@ from math import degrees, dist, isfinite, radians
 from time import monotonic
 from pathlib import Path
 
-from motioncore import MotionCore, ARM, TRACK, BELT, GRIP, HOME, OBJECTS
+from motioncore import MotionCore, ARM, TRACK, BELT, GRIP_COMMAND, HOME, OBJECTS
 from storage import Journal, LABELS, timestamp
 
 ACTIVE = ("ready", "manual")
@@ -79,12 +79,12 @@ class Cell:
         self.phase, self.fault = "estop", reason
         self.pending_pause = False
         self.pick = self.release = self.jog = self.gesture = self.grip_request = None
-        self.log.event("Аварийная остановка системы · " + reason)
         if self.mc:
             self.mc.state_command(self.mc.events.EMERGENCY_STOP_E)
             self.halt()
             self.mc.write("root/MotionInterpreter/interpreterCommand", self.mc.interpreter.RESET_INTERPRETER_E.value)
             self.signal()
+        self.log.event("Аварийная остановка системы · " + reason)
 
     def require(self, *states):
         if self.phase not in states:
@@ -203,7 +203,7 @@ class Cell:
             return
         if close and self.release:
             raise ValueError("Сначала подтвердите или отмените предыдущий перенос.")
-        self.mc.write(GRIP, close)
+        self.mc.write(GRIP_COMMAND, close)
         self.grip_request = (close, before, monotonic()+1.2)
 
     def grip_confirmed(self, close, before, after):
@@ -315,7 +315,7 @@ class Cell:
             else:
                 self.light_on = on
                 self.signal()
-            self.log.event(("Конвейер · выход DO0" if name=="belt" else "Контрольная индикация") + (" включён" if on else " выключен"))
+            self.log.event(("Конвейер · выход DO1" if name=="belt" else "Контрольная индикация") + (" включён" if on else " выключен"))
         elif name == "record":
             self.require(*ACTIVE,"pause")
             if not self.release:
